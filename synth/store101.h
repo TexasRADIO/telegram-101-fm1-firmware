@@ -59,9 +59,11 @@ int tg_library_get_phrase(const tg_library *, unsigned, tg_controls *);
  * during the commit marker, re-load to determine whether commit completed. */
 int tg_store_load(const tg_store_io *, tg_library *, uint8_t *scratch);
 int tg_store_save(const tg_store_io *, const tg_library *, uint8_t *scratch);
-/* Require each bank to be erased or carry our complete, CRC-valid header.
- * A torn payload can be reclaimed only when another valid bank survives.
- * Unidentified contents, including a torn header, are never auto-erased. */
+/* Each bank must be erased, carry our CRC-valid header, or stand beside a
+ * whole committed bank of ours: a power cut while a save erases or starts the
+ * other bank leaves it unreadable, and the next save must be able to use it.
+ * A first save cut short (our header, no commit, nothing else) counts as
+ * empty. Other unidentified contents, and a newer format, are never erased. */
 int tg_store_can_save(const tg_store_io *, uint8_t *scratch);
 
 /* Extended tails use the lossless v15 patch layout in the same bank.
@@ -70,6 +72,11 @@ enum { TG_STORE_V14_TAIL_MAX = 3448,
        TG_STORE_TAIL_MAX = TG_STORE_V14_TAIL_MAX + TG_USER_SLOTS * (TG_PATCH_WIRE_BYTES - TG_PATCH_STORE_BYTES) };
 /* Use only after a successful load or tail read left the selected bank in scratch.
  * When actual is supplied, size is capacity. Otherwise the tail must match size. */
+/* Take back the last save of any kind: the generation before it is written
+ * again as the newest, over its own copy, so an interruption keeps the last
+ * save. A second call puts that save back. On success the library, the tail
+ * (*size: its room, then its length, 0 for none) and scratch hold what is now stored. EMPTY: nothing older. */
+int tg_store_undo(const tg_store_io *, tg_library *, uint8_t *tail, unsigned *size, uint8_t *scratch);
 void tg_store_loaded_identity(const uint8_t *scratch, uint32_t *generation, uint32_t *library_crc);
 int tg_store_loaded_tail(const uint8_t *scratch, uint8_t *tail, unsigned size, unsigned *actual);
 int tg_store_load_tail(const tg_store_io *, uint8_t *tail, unsigned size, uint8_t *scratch);

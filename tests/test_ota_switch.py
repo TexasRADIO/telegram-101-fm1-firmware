@@ -97,9 +97,12 @@ def main():
         run("an SMK-37 package is refused on an FM-1", package(other, 0x9D000), False)
         run("an SMK-37 still takes its own loader", package(own, 0x9D000), True, own, model="smk")
         run("an SMK-37 refuses an FM-1 package", package(other), False, model="smk")
+        run("an SMK-37 takes another SMK-37 firmware's loader", package(other, 0x9D000), True, other, model="smk")
+        run("an SMK-37 refuses a loader whose checksum is wrong", package(bytes(broken), 0x9D000), False, model="smk")
         for path in sys.argv[1:]:
             data = logical(Path(path).read_bytes())
-            run(Path(path).name, data, True, entry(data, 100))
+            model = "smk" if len(entry(data, 0)) == 0x9D000 else "fm1"
+            run(Path(path).name, data, True, entry(data, 100), model=model)
     print("test_ota_switch:", "FAIL" if failed else "PASS")
     return bool(failed)
 

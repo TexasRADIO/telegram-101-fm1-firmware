@@ -30,6 +30,8 @@ From Telegram Home, press HOME again for Band. Press SAVE to open Songs and use 
 
 SAVE on Telegram Home opens the sound library. Coming from BB1, Telegram asks for confirmation before the first library save replaces the BB1 factory sound bank. You can audition sounds and play songs before making that decision.
 
+To take back the last save, press SAVE, then REC, then hold GLO and turn SELECT anticlockwise. The library returns to the save before it; the sound you are playing stays. Do the same again to bring the last save back.
+
 ## Interrupted install and return
 
 If the transfer was interrupted and the FM-1 is still in its MIDI updater, reconnect it and use Resume install. A compatible application return is retained for support; factory V15 is not required for recovery.
