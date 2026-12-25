@@ -10,7 +10,7 @@ enum { ELITE_OTA_REQUEST, ELITE_OTA_REPLY };
 static void ota_trace(unsigned phase, uint32_t detail) { (void)phase; (void)detail; }
 #include "ota.c"
 
-static uint8_t flash[0x100000], package[0x100000], reply[OTA_FRAME_MAX * 2];
+static uint8_t flash[0x100000], package[0x110000], reply[OTA_FRAME_MAX * 2];
 static uint32_t package_size, reply_size, clock_ms;
 static int committed, erases, confirm = 1, bad_write = -1, writes;
 

@@ -3,7 +3,8 @@
 """Which update packages this build accepts, on the computer: python3 tests/test_ota_switch.py [PACKAGE.fwsc ...]
 
 The real staged ota.c runs against simulated flash. Packages with this build's loader, with another firmware's
-loader and with damaged loaders are made here; any .fwsc named on the command line must be accepted too."""
+loader and with damaged loaders are made here; each .fwsc named on the command line
+must be accepted on its own instrument and refused on the other."""
 import struct, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -94,6 +95,9 @@ def main():
         run("another firmware's loader, one bad flash write", package(other), False, bad_write=3)
         run("another firmware's loader, no confirmation from the host", package(other), False, confirm=0)
         run("another firmware's loader, one bad write inside it", package(other), False, bad_write=1)
+        run("another firmware's loader, in a package with sound banks", package(other, 0x100000), True, other)
+        run("a flash image of any other size is refused", package(other, 0xA0000), False)
+        run("an SMK-37 refuses an FM-1 package with sound banks", package(other, 0x100000), False, model="smk")
         run("an SMK-37 package is refused on an FM-1", package(other, 0x9D000), False)
         run("an SMK-37 still takes its own loader", package(own, 0x9D000), True, own, model="smk")
         run("an SMK-37 refuses an FM-1 package", package(other), False, model="smk")
@@ -102,7 +106,8 @@ def main():
         for path in sys.argv[1:]:
             data = logical(Path(path).read_bytes())
             model = "smk" if len(entry(data, 0)) == 0x9D000 else "fm1"
-            run(Path(path).name, data, True, entry(data, 100), model=model)
+            for on in ("fm1", "smk"):
+                run(f"{Path(path).name} on {on}", data, on == model, entry(data, 100), model=on)
     print("test_ota_switch:", "FAIL" if failed else "PASS")
     return bool(failed)
 
