@@ -1,10 +1,10 @@
 # Telegram 101 for FM-1
 
-Build 857 · Player guide
+Build 871 · Player guide
 
 Telegram 101 puts a 101 lead, Dillo acid bass and an 808 drum machine on the M-VAVE FM-1.
 
-[Install Telegram 101 for FM-1](https://thebigbeat.app/fm1/telegram-101/install/) · [Download Build 857](https://github.com/TexasRADIO/telegram-101-fm1-firmware/releases/tag/build-857) · [Support](https://github.com/TexasRADIO/telegram-101-fm1-firmware/issues)
+[Install Telegram 101 for FM-1](https://thebigbeat.app/fm1/telegram-101/install/) · [Download Build 871](https://github.com/TexasRADIO/telegram-101-fm1-firmware/releases/tag/build-871) · [Support](https://github.com/TexasRADIO/telegram-101-fm1-firmware/issues)
 
 ## Install by USB
 

@@ -94,6 +94,7 @@ function parseIdentity(pkt) {
 class Link {
   constructor(input, output) {
     this.input = input; this.output = output; this.q = []; this.waiter = null;
+    this.previousHandler = input.onmidimessage ?? null;
     this.onMessage = (ev) => {
       if (ev.data[0] !== 0xF0) return;
       this.q.push(Array.from(ev.data));
@@ -118,7 +119,7 @@ class Link {
   }
   // Detach only: callers handing these already-open ports to MidiConsole must
   // not race an asynchronous physical close against the new consumer.
-  close() { if (this.input.onmidimessage === this.onMessage) this.input.onmidimessage = null; }
+  close() { if (this.input.onmidimessage === this.onMessage) this.input.onmidimessage = this.previousHandler; }
   async release() {
     this.close();
     if (!this.releasing) this.releasing = releaseMidiPorts(this.input, this.output);
@@ -166,8 +167,7 @@ export class Updater {
   // every in/out pair with the same port name that answers the handshake
   async find(filter) {
     const outs = [...this.access.outputs.values()].filter((port) => port.state !== "disconnected");
-    const inputs = [...this.access.inputs.values()].filter((port) => port.state !== "disconnected" &&
-      /fm-1|big beat|compas|compás|felucca|ota|composite|sinco|usb-midi|choralroot|fm1|fm 1|m[- _]?vave|usb[ _]midi|minifm/i.test(port.name || ""));
+    const inputs = [...this.access.inputs.values()].filter((port) => port.state !== "disconnected");
     // Web MIDI names are not physical identities. With duplicate live ports
     // there is no safe way to pair input and output by name.
     const pairs = [];
@@ -284,13 +284,8 @@ export class Updater {
     const dev = await this.find((id) => !IS_OTA(id) && id.model === model);
     if (!dev) throw fail("notfound", "FM-1 not found (USB cable, and no other app using it?)");
     if (dev.id.model !== model) { await dev.link.release(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
-    // Check the actual device selected for this transaction, before UPGRADE.
-    // Port names identify candidates only; they do not establish a firmware baseline.
-    if (startingProducts !== null && (!Array.isArray(startingProducts) ||
-        startingProducts.length === 0 || !startingProducts.includes(dev.id.text))) {
-      await dev.link.release();
-      throw fail("baseline", "Unsupported starting firmware. Nothing was written. Check the installer’s accepted starting versions.", dev.id.text);
-    }
+    // Admission is by device model and the update handshake, never an application
+    // version list. The legacy argument is ignored for older generated pages.
     return dev;
   }
 
@@ -308,7 +303,7 @@ export class Updater {
       s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n) => step("verify", n));
     } finally { await dev.link.release(); }
     if (!s1.finished && !s1.lost && s1.served === 0)
-      throw fail("sourceidle", "The running firmware did not request the BB1 package. No BB1 data was transferred.", dev.id.text);
+      throw fail("sourceidle", "The FM-1 did not start the USB update transfer. Enter its USB update mode and try again.", dev.id.text);
     if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
     step("loader");
     await sleep(3000);
