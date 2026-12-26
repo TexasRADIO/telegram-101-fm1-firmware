@@ -10,10 +10,10 @@ Dillo is our take on the TB-303, with saw and square, a resonant filter, accent 
 
 Record one bar of a sound-knob movement and let it loop while you play. The screen follows the filter and envelope as the voice sounds. On Elite, the release also includes 727 and LATIN percussion; Pro, MKE-P37 and FM-1 retain the synthesized 808.
 
-**BB–37 Telegram 101 is Build 851. Telegram 101 for FM-1 is Build 857.** Each has its own browser installer, player guide, public source and release download. The SMK-37 installer selects the exact package for the connected model. The FM-1 installer serves the FM-1 package. No Terminal or separate flashing utility.
+**BB–37 Telegram 101 is Build 872. Telegram 101 for FM-1 is Build 871.** Each has its own browser installer, player guide, public source and release download. The SMK-37 installer selects the exact package for the connected model. The FM-1 installer serves the FM-1 package. No Terminal or separate flashing utility.
 
 [Install on SMK-37](https://thebigbeat.app/elite/telegram-101/install/) · [Install on FM-1](https://thebigbeat.app/fm1/telegram-101/install/)
 
 [SMK-37 guide](https://thebigbeat.app/elite/telegram-101/) · [FM-1 guide](https://thebigbeat.app/fm1/telegram-101/)
 
-[Build 851 source and downloads](https://github.com/TexasRADIO/smk37-elite-firmware/releases/tag/build-851) · [Build 857 source and downloads](https://github.com/TexasRADIO/telegram-101-fm1-firmware/releases/tag/build-857)
+[Build 872 source and downloads](https://github.com/TexasRADIO/smk37-elite-firmware/releases/tag/build-872) · [Build 871 source and downloads](https://github.com/TexasRADIO/telegram-101-fm1-firmware/releases/tag/build-871)
