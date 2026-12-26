@@ -820,8 +820,19 @@ FOCUS_SMALL static void view_focus(uint16_t *pixels, const struct panel *panel)
     uint32_t t = panel->view_frames / 10u; /* ~62 animation steps a second */
 
     view_rect(pixels, 0, FOCUS_Y, VIEW_W, FOCUS_H, liv->ground);
+#ifdef BOARD_FM1
+    /* The knob that was turned, as the FM-1 prints it: KNOB 1-4, or ALGORITHM for a page's type. */
+    uint8_t deck[4];
+    char chip[4] = {0};
+    fm1_front_deck(panel, &fm1_front_state, deck);
+    for (unsigned i = 0; i < 4 && !chip[0]; i++)
+        if (deck[i] == k) { chip[0] = 'K'; chip[1] = (char)('1' + i); }
+    if (!chip[0] && fm1_front_type_knob(panel) == (int)k) { chip[0] = 'A'; chip[1] = 'L'; chip[2] = 'G'; }
+    if (chip[0]) view_rect(pixels, 6, 23, chip[2] ? 24 : 18, 13, liv->accent);
+#else
     char chip[] = {'K', (char)('1' + k), 0};
     view_rect(pixels, 6, 23, 18, 13, liv->accent);
+#endif
     view_small(pixels, 9, 26, chip, liv->ground);
     view_picnic(pixels, 32, 24, c.label, &picnic_M, liv->ink);
     char number[12];

@@ -104,7 +104,7 @@ static void view_drum_steps(uint16_t *pixels, const struct panel *panel, unsigne
         const char *hint = panel->sound.clock.source == TG_CLOCK_USB && panel->sound.clock.state != TG_CLOCK_RUNNING ?
                            "WAITING FOR USB CLOCK" : latch ? "LATCH ON  TAP PADS" : "LATCH OFF  HOLD PADS";
         view_small(pixels, 8, 172, hint, DIM);
-        const char *accent = "CHORD+PAD ACCENT";
+        const char *accent = VIEW_KEY_CHORD "+PAD ACCENT";
         view_small(pixels, VIEW_W - 8 - view_picnic_width(accent, &picnic_S), 152, accent,
                    panel->held_buttons & (1u << BTN_TIE) ? CHROME_808_ORANGE : DIM);
         return;
@@ -156,7 +156,7 @@ static void view_drum_steps(uint16_t *pixels, const struct panel *panel, unsigne
     unsigned bit = 1u << drum_part(panel);
     unsigned restore = panel->drums_restore & bit, undo = panel->drums_undo & bit;
     /* Only the live undo states stay on the stage; the combinations are in the hint row. */
-    if (restore || undo) view_status_line(pixels, 98, restore ? "CHORD+< RESTORE" : "CHORD+< UNDO", LIME);
+    if (restore || undo) view_status_line(pixels, 98, restore ? VIEW_KEY_UNDO " RESTORE" : VIEW_KEY_UNDO " UNDO", LIME);
 
 }
 
@@ -465,6 +465,19 @@ static void view_globe_map(uint16_t *pixels, const struct panel *panel)
     const char *key[9], *does[9];
     unsigned n = 0;
 #define GLOBE_ROW(k, d) do { key[n] = k; does[n] = d; n++; } while (0)
+#ifdef BOARD_FM1
+    /* Only what GLO reaches on the FM-1: its 27 keys are the 37's keys 6-32, so not every channel and root. */
+    GLOBE_ROW("SCL", panel->conductor_dillo_keys ? "KEYS TO TELEGRAM" : "KEYS TO DILLO");
+    if (panel->page == PAGE_CONDUCTOR) GLOBE_ROW("HOME", "INSTRUMENTS");
+    GLOBE_ROW("PLAY", "HOLD OR CHORD");
+    GLOBE_ROW("REC", "NOTE REPEAT");
+    GLOBE_ROW("SEQ", fm1_front_state.pads ? "WHITE KEYS PLAY" : "WHITE KEYS AS PADS");
+    if (!fm1_front_white_pads(panel, &fm1_front_state)) {
+        GLOBE_ROW("KEYS 1-11", "KEYS CHANNEL 6-16");
+        GLOBE_ROW("KEYS 12-19", "CONTROL PROFILE");
+        GLOBE_ROW("KEYS 20-27", "SCALE ROOT C TO G");
+    }
+#else
     GLOBE_ROW("KNOB BANK", panel->conductor_dillo_keys ? "KEYS TO TELEGRAM" : "KEYS TO DILLO");
     if (panel->page == PAGE_CONDUCTOR) GLOBE_ROW("BT", "INSTRUMENTS");
     if (panel->page == PAGE_CONDUCTOR || panel->page == PAGE_SCENES) {
@@ -477,14 +490,15 @@ static void view_globe_map(uint16_t *pixels, const struct panel *panel)
     GLOBE_ROW("KEYS 17-24", "CONTROL PROFILE");
     GLOBE_ROW("KEYS 25-36", "SCALE ROOT");
     GLOBE_ROW("TOP KEY", "RESET THE SOUND");
+#endif
 #undef GLOBE_ROW
     view_rect(pixels, 0, 18, VIEW_W, 166, CHROME_BAND);
-    view_picnic(pixels, 8, 23, "HOLD GLOBE +", &picnic_M, CHROME_CREAM);
+    view_picnic(pixels, 8, 23, "HOLD " VIEW_KEY_GLOBE " +", &picnic_M, CHROME_CREAM);
     for (unsigned i = 0; i < n; i++) {
         int y = 46 + (int)i * 15;
         view_rect(pixels, 8, y - 2, 84, 13, CHROME_TEL);
         view_small(pixels, 12, y, key[i], CHROME_ELITE);
         view_small(pixels, 98, y, does[i], CHROME_CREAM);
     }
-    view_small(pixels, 8, 174, "TAP GLOBE ALONE FOR SETTINGS", DIM);
+    view_small(pixels, 8, 174, "TAP " VIEW_KEY_GLOBE " ALONE FOR SETTINGS", DIM);
 }

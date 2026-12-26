@@ -640,7 +640,7 @@ static void view_tel_sequence_stage(uint16_t *pixels, const struct panel *panel,
         view_picnic(pixels, lx - 4 - view_picnic_width("LEN", &picnic_S), 154, "LEN", &picnic_S, DIM);
     }
     (void)x;
-    if (panel->phrase_undo && !panel->record) view_picnic(pixels, 8, 174, "CHORD+< UNDO", &picnic_S, DIM);
+    if (panel->phrase_undo && !panel->record) view_picnic(pixels, 8, 174, VIEW_KEY_UNDO " UNDO", &picnic_S, DIM);
 }
 
 static void view_tel_rhythm_stage(uint16_t *pixels, const struct panel *panel,

@@ -1710,7 +1710,7 @@ static void main_loop(void)
 #ifdef ELITE_DRUMS808
             focus_motion = focus_animation_due(&next, shown.view_frames);
             /* The play page's waveform moves on its own: redraw only its plot when nothing covers it. */
-            scope_motion = next.page == PAGE_TONE && shown.page == PAGE_TONE && !next.key_transpose_armed && !next.perform_view &&
+            scope_motion = next.page == PAGE_TONE && shown.page == PAGE_TONE && !next.main_notice && !next.key_transpose_armed && !next.perform_view &&
                 !audio_fault && !safe_mode && !view_globe_map_visible(&next) &&
                 !(next.strip_knob && (uint32_t)(next.view_frames - next.strip_frame) < CONTROL_FOCUS_FRAMES);
             if (next.page == PAGE_MANUAL || next.page == PAGE_FILTER_ENV || next.page == PAGE_MIX)
@@ -1723,8 +1723,19 @@ static void main_loop(void)
                 (uint32_t)(shown.view_frames - shown.strip_frame) < CONTROL_FOCUS_FRAMES &&
                 (uint32_t)(next.view_frames - shown.strip_frame) >= CONTROL_FOCUS_FRAMES;
             unsigned panel_changed = display_panel_changed(&shown, &next);
+            /* The GLOBE map comes up with time alone: nothing in the panel changes when it does. */
+            static unsigned shown_globe_map;
+            unsigned globe_map = view_globe_map_visible(&next) != 0;
+            panel_changed |= globe_map != shown_globe_map;
+            shown_globe_map = globe_map;
 #else
             unsigned panel_changed = memcmp(&next, &shown, sizeof next) != 0;
+#endif
+#ifdef BOARD_FM1
+            /* The knob page, the half and the white keys' pad mode are the front's, not the panel's. */
+            static uint8_t shown_front[3];
+            const uint8_t front[3] = {fm1_front_state.home_page, fm1_front_state.half, fm1_front_state.pads};
+            panel_changed |= memcmp(front, shown_front, sizeof front) != 0;
 #endif
             unsigned pad_motion = !audio_fault && !safe_mode && view_motion_due(&next, shown.view_frames);
             unsigned changed = resume_after_ota || strip_expired || pickup_moved || panel_changed || pad_motion ||
@@ -1758,6 +1769,9 @@ static void main_loop(void)
 #endif
                 {
                     shown = next;
+#ifdef BOARD_FM1
+                    memcpy(shown_front, front, sizeof shown_front);
+#endif
                     last_fault = audio_fault;
                     last_note = playing_note;
                     shown_fader_caught = fader_caught;

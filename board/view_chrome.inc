@@ -1,5 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Shared transport header for the combined Elite instrument. */
+
+/* Key names inside a line of text, as each instrument prints them. */
+#ifdef BOARD_FM1
+#define VIEW_KEY_GLOBE "GLO"
+#define VIEW_KEY_CHORD "GLO+PLAY"
+#define VIEW_KEY_UNDO "GLO+PLAY SELECT <"
+#define VIEW_KEY_SCALE "SCL"
+#else
+#define VIEW_KEY_GLOBE "GLOBE"
+#define VIEW_KEY_CHORD "CHORD"
+#define VIEW_KEY_UNDO "CHORD+<"
+#define VIEW_KEY_SCALE "SCALE"
+#endif
 #define VIEW_RGB(r, g, b) (((r) >> 3) << 11 | ((g) >> 2) << 5 | ((b) >> 3))
 enum {
     CHROME_BAND = VIEW_RGB(34, 29, 26), CHROME_CREAM = VIEW_RGB(243, 234, 215),

@@ -429,8 +429,13 @@ static void view_footer(uint16_t *pixels, const struct panel *panel)
     unsigned n = strip_hints(panel, held, hint);
     int x = 5;
     if (held != STRIP_HELD_NONE) {
+#ifdef BOARD_FM1
+        static const char *const held_name[18] = {[0] = "GLO+SCL", [7] = "GLO+REC", [9] = "GLO+PLAY",
+                                                  [10] = "GLO", [15] = "SEQ", [17] = "REC"};
+#else
         static const char *const held_name[18] = {[0] = "KNOB BANK", [7] = "NOTE RPT", [9] = "CHORD",
                                                   [10] = "GLOBE", [15] = "SEQ", [17] = "REC"};
+#endif
         x = view_keycap(pixels, x, held_name[held], "+", liv);
     }
     for (unsigned i = 0; i < n; i++) {
