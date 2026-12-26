@@ -2,3 +2,10 @@ Use Python 3 and the JieLi 20260730.1 PI32 toolchain on Linux. Set TOOLCHAIN to 
 
 python3 board/build.py --toolchain "$TOOLCHAIN" --model fm1 --build-number 857 --out build/rebuilt-fm1 --synth-presets build/synth-presets --band-presets build/band-presets --dillo --drums --single-808 --drum-render-in-ram --dillo-render-in-ram --render-profile
 python3 board/verify.py build/rebuilt-fm1
+
+The browser player is this same source compiled to WebAssembly, with the page that plays it. It needs LLVM 18 or newer (clang, wasm-ld), Node and Binaryen (npm install binaryen, in the directory BINARYEN):
+
+python3 tools/build_browser.py --build-number 871 --binaryen "$BINARYEN" --out build/browser
+node tests/browser_player.mjs build/browser/player
+
+Add --preview for a build that is not released. The site serves build/browser/player as it is; its Content-Security-Policy must allow 'wasm-unsafe-eval' in script-src.
