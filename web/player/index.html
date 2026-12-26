@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB37 in your browser</title>
+<meta name="description" content="Play BB37, the Telegram 101 firmware, in your browser. It is the instrument's own code, with its screens, sounds and saves.">
+<script type="application/json" id="config">{}</script>
+<style>
+@font-face{font-family:"BB Rodeo";src:url("/fonts/taylor-rushing/RodeoDisplay-webfont.woff2");font-display:swap}
+@font-face{font-family:"BB Wanted";src:url("/fonts/taylor-rushing/WantedMan.otf");font-display:swap}
+@font-face{font-family:"BB Plumber";src:url("/fonts/taylor-rushing/Plumber.otf");font-display:swap}
+/* the look of the Big Beat manuals: paper, ink, square frames and one accent */
+:root{--paper:#e9eae8;--ink:#1b1c1b;--mute:#585b56;--line:#a6a9a3;--dev:#d6d8d4;--cap:#f7f7f5;--shade:#a9aba6;--white:#f4f4f1;--black:#1b1c1b;--accent:#ff7f27;
+ --disp:"BB Rodeo","Arial Black",sans-serif;--lab:"BB Wanted","Arial Narrow",Arial,sans-serif;--body:"BB Plumber","Helvetica Neue",Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#121312;--ink:#ecede9;--mute:#a8aba4;--line:#4a4d48;--dev:#2a2c2a;--cap:#43464a;--shade:#0c0d0c;--white:#d9dad5;--black:#050505;color-scheme:dark}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 var(--body);font-feature-settings:"liga" 0,"dlig" 0}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:0 0 10px}
+h1{margin:0;font:400 34px/1.05 var(--disp);text-transform:uppercase}header p{margin:0;color:var(--mute)}
+#preview{background:var(--accent);color:#111;padding:8px 12px;margin:0 0 12px}
+#stage{position:relative;margin:0 auto}
+#panel{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#screen{position:absolute;background:#000;image-rendering:pixelated;pointer-events:none}
+.case{fill:var(--dev);stroke:var(--ink);stroke-width:4}.well{fill:#000}
+[data-c]{cursor:pointer;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+[data-c].turn{cursor:ns-resize}
+.sh{fill:var(--shade)}.f{fill:var(--cap);stroke:var(--mute);stroke-width:2.5}.f.w{fill:var(--white)}.f.b{fill:var(--black)}
+.tick{fill:var(--ink);pointer-events:none}.slot{fill:var(--shade)}
+text{font-family:var(--lab);fill:var(--ink);text-anchor:middle;pointer-events:none}text.w{fill:#585b56}
+.lit .f{fill:var(--accent)}.lit text{fill:#111}
+.down .f{stroke:var(--accent);stroke-width:7}.held .f{stroke:#0362b1;stroke-width:8}
+[data-c]:focus-visible .f{stroke:#0362b1;stroke-width:8}
+#cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgb(0 0 0/.62);color:#fff;text-align:center;padding:16px}
+#cover[hidden]{display:none}#cover p{margin:0;max-width:30em}
+button{font:400 18px/1.1 var(--body);font-feature-settings:inherit;min-height:44px;padding:8px 16px;color:var(--ink);background:var(--cap);border:2px solid var(--ink);border-radius:0;cursor:pointer}
+button:focus-visible{outline:3px solid #0362b1;outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#go{font:400 26px/1 var(--disp);text-transform:uppercase;background:var(--accent);color:#111;border-color:#111;padding:16px 28px}#go:disabled{opacity:.6;cursor:progress}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}#say{min-height:1.45em;margin:0;color:var(--mute)}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 32px;margin-top:12px;border-top:3px solid var(--ink);padding-top:12px}
+h2{font:400 21px/1.1 var(--disp);text-transform:uppercase;margin:8px 0 6px}.help p{margin:0 0 8px}.help ul{margin:0;padding-left:20px}
+kbd{font:600 14px/1 ui-monospace,Menlo,monospace;border:1.5px solid var(--ink);padding:1px 5px}
+footer{margin-top:18px;font-size:15px;color:var(--mute)}a{color:inherit;text-underline-offset:3px}
+@media (max-width:640px){main{padding:8px 8px 40px}header{padding:0 4px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>BB37</h1><p id="what"></p></header>
+<p id="preview" hidden></p>
+<div id="stage">
+  <svg id="panel" role="group" aria-label="The front panel"></svg>
+  <canvas id="screen" width="240" height="240" role="img" aria-label="The instrument's screen"></canvas>
+  <div id="cover"><button id="go" type="button">Switch on</button><p id="wrong" role="alert"></p></div>
+</div>
+<div class="tools">
+  <button id="hold" type="button" aria-pressed="false">Hold buttons down</button>
+  <button id="restart" type="button" disabled>Turn off and on</button>
+  <button id="midi" type="button" hidden>Connect a MIDI keyboard</button>
+  <button id="clear" type="button">Erase saved sounds</button>
+</div>
+<p id="say" role="status"></p>
+<div class="help">
+  <section><h2>Play</h2>
+    <p>Click or touch the keys and buttons. Drag a knob up or down, or use the mouse wheel over it.</p>
+    <p>Some actions need one button held while you press another. Shift-click a button to keep it down, and click it again to let go. On a phone, use two fingers or <b>Hold buttons down</b>.</p></section>
+  <section><h2>Computer keyboard</h2>
+    <ul><li><kbd>A</kbd> to <kbd>;</kbd> are the white keys from C. <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> are the black keys.</li>
+    <li><kbd>Z</kbd> and <kbd>X</kbd> move those keys down or up an octave.</li><li><kbd>Space</kbd> is <span id="play"></span>.</li></ul></section>
+  <section><h2>What this is</h2>
+    <p>This is the instrument's own firmware, compiled for the browser. The sounds, screens and buttons come from the same code. What you save stays in this browser.</p>
+    <p>USB, Bluetooth and firmware updates need the instrument.</p></section>
+</div>
+<footer>
+  <p>The firmware and this player are free software under the GPL, version 3. <a id="source">Source code</a>. Picnic lettering by Taylor Rushing. Dillo phrases adapted from J. McConaghy, <a href="https://acid-tabs.com">Acid-Tabs.com</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+  <p id="latin" hidden>The LATIN kit uses the Hanan Cumbia recordings by Oficina de Sonido, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+</footer>
+</main>
+<script type="module">
+import { Session } from "./engine.js";
+
+const $ = (id) => document.getElementById(id);
+const config = JSON.parse($("config").textContent);
+const smk = config.model === "smk37";
+const STORE = `bb37-${config.model}-library`;
+const isBlack = (note) => [1, 3, 6, 8, 10].includes(note % 12);
+
+// ---------------------------------------------------------------- where everything is
+// The wide panels are the manuals' drawings. The tall ones, for a phone held upright, put the same controls in rows.
+const BUTTONS = smk
+  ? ["KNOB BANK", "FADER BANK", "<", ">", "OCTAVE−", "OCTAVE+", "ARP", "NOTE REPEAT", "SCALE", "CHORD", "GLOBE", "BT", "PATCH", "PARA", "FX", "SEQ", "SEQ PLAY", "SEQ REC"]
+  : ["OCT−", "OCT+", "FX", "SCL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC"];
+const KNOBS = smk ? ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"] : ["SELECT", "ALGO", "K1", "K2", "K3", "K4", "PRESETS"];
+const PLAY = BUTTONS.indexOf(smk ? "SEQ PLAY" : "PLAY");
+const LOWEST = smk ? 0 : 5, KEYS = smk ? 37 : 27;        // the lowest key: a C on the SMK-37, an F on the FM-1
+
+function layout(tall) {
+  const c = [];
+  const add = (kind, n, x, y, w, h, name) => c.push({ kind, n, x, y, w, h, name });
+  const keys = (from, to, x0, y, width, high, blackHigh, blackWidth) => {
+    const all = Array.from({ length: to - from }, (_, i) => from + i), whites = all.filter((k) => !isBlack(LOWEST + k));
+    for (const [i, k] of whites.entries()) add("key", k, x0 + i * width, y, width - 6, high);
+    for (const k of all) if (isBlack(LOWEST + k)) add("key", k, x0 + whites.filter((w) => w < k).length * width - 3 - blackWidth / 2, y, blackWidth, blackHigh);
+  };
+  const buttons = (names, x, y, across, dx, dy, w, h) => names.forEach((name, i) => add("button", BUTTONS.indexOf(name), x + (i % across) * dx, y + Math.floor(i / across) * dy, w, h, name));
+  const knob = (name, x, y, r) => name === "MASTER" ? add("master", 0, x, y, r, r, name) : add("knob", KNOBS.indexOf(name), x, y, r, r, name);
+  if (smk) {
+    const left = BUTTONS.slice(0, 6), right = BUTTONS.slice(6);
+    if (tall) {
+      add("wheel", 0, 62, 100, 40, 400, "PITCH"); add("wheel", 1, 168, 100, 40, 400, "MOD");
+      for (let i = 0; i < 4; i++) add("fader", i, 772 + 64 * i, 100, 27, 400, `F${i + 1}`);
+      KNOBS.forEach((name, i) => knob(name, 74 + 122 * i, 650, 46));
+      for (let p = 0; p < 16; p++) add("pad", p, 14 + 122 * (p % 8), 726 + 112 * Math.floor(p / 8), 112, 100, `${p + 1}`);
+      buttons([...left, ...right], 14, 966, 6, 163, 86, 153, 74);
+      keys(17, 37, 14, 1240, 81, 240, 145, 56);
+      keys(0, 17, 14, 1500, 97.2, 240, 145, 60);
+      return { w: 1000, h: 1760, screen: [240, 26, 500], c };
+    }
+    add("wheel", 0, 90, 78, 34, 190, "PITCH"); add("wheel", 1, 200, 78, 34, 190, "MOD");
+    buttons(left, 28, 312, 2, 118, 78, 108, 66);
+    KNOBS.forEach((name, i) => knob(name, 780 + 92 * i, 118, 35));
+    for (let p = 0; p < 16; p++) add("pad", p, 739 + 92 * (p % 8), 206 + 98 * Math.floor(p / 8), 82, 86, `${p + 1}`);
+    for (let i = 0; i < 4; i++) add("fader", i, 1540 + 98 * i, 78, 32, 290, `F${i + 1}`);
+    buttons(right, 1284, 420, 6, 104, 78, 94, 66);
+    keys(0, 37, 34, 596, 84, 330, 190, 54);
+    return { w: 1920, h: 950, screen: [306, 56, 380], c };
+  }
+  const row1 = ["FX", "SCL", "ENV", "LFO", "EDIT", "GLO"], row2 = ["HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC"];
+  if (tall) {
+    knob("MASTER", 108, 170, 62); knob("SELECT", 892, 170, 62); knob("PRESETS", 108, 430, 62); knob("ALGO", 892, 430, 62);
+    ["K1", "K2", "K3", "K4"].forEach((name, i) => knob(name, 140 + 240 * i, 730, 62));
+    buttons(["OCT−", ...row1, "OCT+", ...row2], 14, 840, 7, 139.5, 118, 129, 104);
+    keys(0, 27, 14, 1096, 61, 330, 195, 42);
+    return { w: 1000, h: 1452, screen: [228, 28, 544], c };
+  }
+  knob("MASTER", 172, 185, 48); knob("SELECT", 346, 185, 48); knob("PRESETS", 166, 356, 48); knob("ALGO", 340, 356, 48);
+  ["K1", "K2", "K3", "K4"].forEach((name, i) => knob(name, 969 + 186 * i, 183, 44));
+  buttons([...row1, ...row2], 962, 319, 6, 104, 102, 88, 78);
+  buttons(["OCT−", "OCT+"], 128, 440, 2, 174, 0, 88, 78);
+  keys(0, 27, 79, 566, 97, 382, 190, 66);
+  return { w: 1700, h: 985, screen: [470, 62, 372], c };
+}
+
+// ---------------------------------------------------------------- the drawing
+const NS = "http://www.w3.org/2000/svg";
+const NOTES = ["C", "C sharp", "D", "D sharp", "E", "F", "F sharp", "G", "G sharp", "A", "A sharp", "B"];
+const state = { angle: new Map(), fader: [64, 64, 64, 64], wheel: [512, 0], master: 640, lights: 0, pads: [] };
+const held = new Set();                                   // kept down by Shift-click or "Hold buttons down"
+const pressed = new Map();                                // control id -> how many fingers and keys are on it
+let nodes = new Map(), wide = null;
+
+function make(tag, attributes, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attributes)) e.setAttribute(k, v);
+  return parent.appendChild(e);
+}
+const letters = (s) => [...s].reduce((n, l) => n + ("MW".includes(l) ? 1.07 : /[0-9]/.test(l) ? .6 : l === " " ? .45 : .86), 0);
+
+function draw() {
+  const tall = innerWidth < 760 && innerHeight > innerWidth;
+  if (wide === !tall) return;
+  wide = !tall;
+  const { w, h, screen: [sx, sy, sw], c } = layout(tall), panel = $("panel");
+  panel.replaceChildren();
+  panel.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  $("stage").style.maxWidth = tall ? "" : `max(560px, calc((100vh - 90px) * ${w / h}))`;
+  Object.assign($("screen").style, { left: `${sx / w * 100}%`, top: `${sy / h * 100}%`, width: `${sw / w * 100}%`, height: `${sw / h * 100}%` });
+  make("rect", { x: 2, y: 2, width: w - 4, height: h - 4, class: "case" }, panel);
+  make("rect", { x: sx - 14, y: sy - 14, width: sw + 28, height: sw + 28, class: "well" }, panel);
+  nodes = new Map();
+  for (const it of c) {
+    const { kind, n, x, y, w, h, name } = it, id = kind + n, round = kind === "knob" || kind === "master", slides = kind === "fader" || kind === "wheel";
+    const g = make("g", { "data-c": id, tabindex: 0, role: round || slides ? "slider" : "button" }, panel);
+    const note = LOWEST + n, octave = Math.floor(note / 12) + 2;   // as the screens count them
+    g.setAttribute("aria-label", kind === "key" ? `Key ${NOTES[note % 12]} ${octave}` : kind === "pad" ? `Pad ${name}` : name);
+    const word = (s, x, y, size, room, cls = "") => { make("text", { x, y: y + size * .36, "font-size": Math.min(size, size * room / (letters(s) * size)), class: cls }, g).textContent = s; };
+    if (round) {
+      g.classList.add("turn");
+      make("circle", { cx: x + 6, cy: y + 6, r: w, class: "sh" }, g);
+      make("circle", { cx: x, cy: y, r: w, class: "f" }, g);
+      it.mark = make("rect", { x: x - 4, y: y - w + 7, width: 8, height: w * .52, class: "tick" }, g);
+      word(name, x, y - w - 20, tall ? 34 : 28, w * 3.4);
+    } else if (slides) {
+      g.classList.add("turn");
+      make("rect", { x: x - w, y, width: 2 * w, height: h, fill: "transparent" }, g);
+      make("rect", { x: x - 5, y, width: 10, height: h, class: "slot" }, g);
+      it.mark = make("rect", { x: x - w, y, width: 2 * w, height: 34, class: "f" }, g);
+      word(name, x, y - 24, 25, 2 * w + 20);
+    } else {
+      const face = kind === "key" ? (isBlack(note) ? " b" : " w") : "";
+      make("rect", { x: x + 5, y: y + 5, width: w, height: h, class: "sh" }, g);
+      make("rect", { x, y, width: w, height: h, class: "f" + face }, g);
+      if (kind === "key") { if (note % 12 === 0) word(`C${octave}`, x + w / 2, y + h - 22, 25, w - 8, "w"); }
+      else {
+        const lines = name.split(" "), size = Math.min(...lines.map((l) => Math.min(tall ? 32 : 27, (w - 12) / letters(l))));
+        lines.forEach((line, i) => word(line, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * size * 1.12, size, w));
+      }
+    }
+    nodes.set(id, { g, ...it });
+  }
+  for (const id of nodes.keys()) mark(id);
+  lights();
+}
+
+function mark(id) {
+  const it = nodes.get(id);
+  if (!it) return;
+  it.g.classList.toggle("down", pressed.has(id));
+  it.g.classList.toggle("held", held.has(id));
+  if (it.kind === "knob") it.mark.setAttribute("transform", `rotate(${(state.angle.get(id) ?? 0) * 15} ${it.x} ${it.y})`);
+  if (it.kind === "master") it.mark.setAttribute("transform", `rotate(${state.master / 1023 * 270 - 135} ${it.x} ${it.y})`);
+  const at = it.kind === "fader" ? state.fader[it.n] / 127 : it.kind === "wheel" ? state.wheel[it.n] / 1023 : null;
+  if (at !== null) it.mark.setAttribute("y", it.y + (1 - at) * (it.h - 34));
+  const value = it.kind === "master" ? Math.round(state.master / 10.23) : it.kind === "knob" ? state.angle.get(id) ?? 0 : at === null ? null : Math.round(at * 100);
+  if (value !== null) it.g.setAttribute("aria-valuenow", value);
+}
+
+function lights() {
+  BUTTONS.forEach((_, i) => nodes.get("button" + i)?.g.classList.toggle("lit", !!(state.lights >> i & 1)));
+  state.pads.forEach((colour, i) => {
+    const face = nodes.get("pad" + i)?.g.querySelector(".f");
+    // a pad's lamp is seen through white rubber: dark is the bare pad, and dim colours still show
+    const rgb = [16, 8, 0].map((s) => colour >> s & 255), most = Math.max(...rgb), share = Math.sqrt(most / 255);
+    const seen = most ? rgb.map((v) => Math.round(v / most * 255)) : null;
+    if (face) face.style.fill = seen ? `color-mix(in srgb, rgb(${seen}) ${Math.round(25 + share * 75)}%, var(--cap))` : "";
+  });
+}
+
+const picture = $("screen").getContext("2d"), pixels = picture.createImageData(240, 240);
+function show(words) {
+  const out = new Uint32Array(pixels.data.buffer);
+  for (let i = 0; i < words.length; i++) {
+    const v = words[i] >> 8 | (words[i] & 255) << 8, r = v >> 11, g = v >> 5 & 63, b = v & 31;
+    out[i] = 0xff000000 | (b << 3 | b >> 2) << 16 | (g << 2 | g >> 4) << 8 | (r << 3 | r >> 2);
+  }
+  picture.putImageData(pixels, 0, 0);
+}
+
+// ---------------------------------------------------------------- hands
+let send = () => {};
+const put = (...event) => send({ type: "put", event });
+const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+
+function press(id, strength = 100) {
+  const it = nodes.get(id), fingers = pressed.get(id) ?? 0;
+  pressed.set(id, fingers + 1);
+  if (!fingers) put(it.kind, it.n, it.kind === "button" ? 1 : strength);
+  mark(id);
+}
+function release(id) {
+  const it = nodes.get(id), fingers = pressed.get(id) ?? 0;
+  if (fingers > 1) pressed.set(id, fingers - 1);
+  else if (fingers) { pressed.delete(id); put(it.kind, it.n, 0); }
+  mark(id);
+}
+function latch(id) {
+  if (held.delete(id)) release(id);
+  else { held.add(id); press(id); }
+  mark(id);
+}
+function turn(id, clicks) {
+  const it = nodes.get(id);
+  if (!clicks) return;
+  if (it.kind === "knob") { state.angle.set(id, (state.angle.get(id) ?? 0) + clicks); put("knob", it.n, clicks); }
+  else if (it.kind === "master") { state.master = clamp(state.master + clicks * 16, 0, 1023); put("master", state.master); }
+  else if (it.kind === "fader") slide(id, state.fader[it.n] / 127 + clicks / 32);
+  else slide(id, state.wheel[it.n] / 1023 + clicks / 32);
+  mark(id);
+}
+function slide(id, share) {
+  const it = nodes.get(id), most = it.kind === "fader" ? 127 : 1023, value = Math.round(clamp(share, 0, 1) * most);
+  if (state[it.kind][it.n] === value) return;
+  state[it.kind][it.n] = value;
+  put(it.kind, it.n, value);
+  mark(id);
+}
+const sprung = (id) => { if (id === "wheel0") { state.wheel[0] = 512; put("wheel", 0, 512); mark(id); } };
+
+const fingers = new Map();                                // pointer id -> what it is on
+const panel = $("panel");
+const spot = (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(panel.getScreenCTM().inverse()); return [p.x, p.y]; };
+const strike = (it, y) => Math.round(clamp(50 + 77 * (y - it.y) / it.h, 40, 127));   // nearer the front edge is harder
+panel.addEventListener("pointerdown", (e) => {
+  const id = e.target.closest("[data-c]")?.dataset.c;
+  if (!id || e.button) return;
+  e.preventDefault();
+  try { panel.setPointerCapture(e.pointerId); } catch { /* the pointer has already gone */ }
+  const it = nodes.get(id), [, y] = spot(e);
+  if (it.kind === "button" && (e.shiftKey || holding || held.has(id))) { latch(id); return; }
+  fingers.set(e.pointerId, { id, y: e.clientY });
+  if (it.kind === "key" || it.kind === "pad" || it.kind === "button") press(id, it.kind === "button" ? 1 : strike(it, y));
+  else if (it.mark && (it.kind === "fader" || it.kind === "wheel")) slide(id, 1 - (y - it.y - 17) / (it.h - 34));
+});
+panel.addEventListener("pointermove", (e) => {
+  const on = fingers.get(e.pointerId);
+  if (!on) return;
+  const it = nodes.get(on.id), [, y] = spot(e);
+  if (it.kind === "knob" || it.kind === "master") {
+    const clicks = Math.trunc((on.y - e.clientY) / (it.kind === "knob" ? 7 : 3));
+    if (clicks) { on.y -= clicks * (it.kind === "knob" ? 7 : 3); turn(on.id, clicks); }
+  } else if (it.kind === "fader" || it.kind === "wheel") slide(on.id, 1 - (y - it.y - 17) / (it.h - 34));
+  else if (it.kind === "key") {                           // sliding along the keys plays them
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-c]")?.dataset.c;
+    if (over && over !== on.id && nodes.get(over).kind === "key") { release(on.id); on.id = over; press(over, strike(nodes.get(over), y)); }
+  }
+});
+for (const end of ["pointerup", "pointercancel"]) panel.addEventListener(end, (e) => {
+  const on = fingers.get(e.pointerId);
+  if (!on) return;
+  fingers.delete(e.pointerId);
+  if (["key", "pad", "button"].includes(nodes.get(on.id).kind)) release(on.id); else sprung(on.id);
+});
+panel.addEventListener("contextmenu", (e) => e.preventDefault());
+let rolled = 0;
+panel.addEventListener("wheel", (e) => {
+  const at = e.target.closest(".turn");
+  if (!at) return;
+  e.preventDefault();
+  rolled -= e.deltaMode ? e.deltaY * 30 : e.deltaY;
+  const clicks = Math.trunc(rolled / 30);
+  rolled -= clicks * 30;
+  turn(at.dataset.c, clamp(clicks, -4, 4));
+}, { passive: false });
+
+const typed = new Map(), ROW = ["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT", "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK", "KeyO", "KeyL", "KeyP", "Semicolon"];
+let octave = smk ? 12 : 7;                                // the panel key under A: a C
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const on = document.activeElement?.closest?.("[data-c]")?.dataset.c, tool = document.activeElement?.closest?.("button, a");
+  const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.code];
+  if (on && step && nodes.get(on).g.classList.contains("turn")) { e.preventDefault(); turn(on, step); return; }
+  if (e.repeat) { if (typed.has(e.code)) e.preventDefault(); return; }
+  if (e.code === "KeyZ" || e.code === "KeyX") { const to = octave + (e.code === "KeyX" ? 12 : -12); if (to < KEYS && to > -12) octave = to; return; }
+  let id = null;
+  if (ROW.includes(e.code)) id = `key${octave + ROW.indexOf(e.code)}`;
+  else if ((e.code === "Space" || e.code === "Enter") && on && !nodes.get(on).g.classList.contains("turn")) id = on;
+  else if (e.code === "Space" && !tool) id = `button${PLAY}`;
+  if (!nodes.has(id)) return;
+  e.preventDefault();
+  if (e.shiftKey && nodes.get(id).kind === "button") { latch(id); return; }
+  typed.set(e.code, id);
+  press(id);
+});
+addEventListener("keyup", (e) => { const id = typed.get(e.code); if (id) { typed.delete(e.code); release(id); } });
+function letGo() {                                        // the page lost the keyboard or the fingers: nothing stays down
+  for (const id of typed.values()) release(id);
+  typed.clear();
+  for (const { id } of fingers.values()) if (pressed.has(id)) release(id); else sprung(id);
+  fingers.clear();
+}
+addEventListener("blur", letGo);
+
+// ---------------------------------------------------------------- what is saved
+const say = (words) => { $("say").textContent = words; };
+function saved() {
+  try {
+    return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(STORE) ?? "{}")).map(([at, text]) => [at, Uint8Array.from(atob(text), (l) => l.charCodeAt(0))]));
+  } catch { return kept; }
+}
+let kept = {};                                            // for a browser that keeps nothing: until the page closes
+function keep(library) {
+  kept = library;
+  try {
+    localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(Object.entries(library).map(([at, bytes]) => [at, btoa(String.fromCharCode(...bytes))]))));
+  } catch { say("This browser is not letting the page keep your saves. They last until you close it."); }
+}
+
+// ---------------------------------------------------------------- power
+const decode = (text) => Uint8Array.from(atob(text), (l) => l.charCodeAt(0));
+const file = async (name) => {
+  if (config.data) return decode(config.data[name]);
+  const r = await fetch(name);
+  if (!r.ok) throw new Error(`${name} did not load (${r.status})`);
+  return new Uint8Array(await r.arrayBuffer());
+};
+let cable = 0, audio = null, wasm = null, flash = null, answered = null;
+
+function hear(m) {
+  if (m.type === "ready") answered?.resolve();
+  else if (m.type === "error") { if (answered) answered.reject(new Error(m.message)); else wrong(m.message); }
+  else {
+    if (m.screen) show(m.screen);
+    if (m.lights !== undefined) state.lights = m.lights;
+    if (m.pads) state.pads = m.pads;
+    if (m.lights !== undefined || m.pads) lights();
+    if (m.library) keep(m.library);
+  }
+}
+async function connect() {
+  try {
+    const add = (source) => audio.audioWorklet.addModule(source);
+    if (!config.worklet) await add("worklet.js");
+    else await add("data:text/javascript," + encodeURIComponent(config.worklet))   // a page opened from disk allows this one
+      .catch(() => add(URL.createObjectURL(new Blob([config.worklet], { type: "text/javascript" }))));
+    const node = new AudioWorkletNode(audio, "bb37", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+    node.port.onmessage = (e) => hear(e.data);
+    node.onprocessorerror = () => hear({ type: "error", message: "the sound stopped" });
+    send = (m) => node.port.postMessage(m);
+    node.connect(audio.destination);
+    document.documentElement.dataset.sound = "worklet";
+  } catch (error) {                                       // no audio thread here: play it from the page
+    console.warn("BB37 plays from the page:", error);
+    const session = new Session(hear), node = audio.createScriptProcessor(1024, 0, 2);
+    node.onaudioprocess = ({ outputBuffer: b }) => session.render(b.getChannelData(0), b.getChannelData(1));
+    send = (m) => session.take(m);
+    node.connect(audio.destination);
+    connect.node = node;                                  // some browsers drop a node nothing refers to
+    document.documentElement.dataset.sound = "page";
+  }
+}
+async function power() {
+  letGo();
+  for (const id of [...held]) latch(id);
+  state.wheel = [512, 0];
+  const ready = new Promise((resolve, reject) => { answered = { resolve, reject }; });
+  send({ type: "load", wasm, flash, sectors: saved(), master: state.master, faders: state.fader });
+  await ready.finally(() => { answered = null; });
+  if (cable) put("midi_cable", 1);
+  for (const id of nodes.keys()) mark(id);
+}
+function wrong(message) {
+  $("cover").hidden = false;
+  $("go").disabled = false;
+  $("go").textContent = "Switch on";
+  $("wrong").textContent = `It stopped: ${message}. Your saves are kept. Switch it on again, or try a current version of Chrome, Edge, Firefox or Safari.`;
+}
+$("go").addEventListener("click", async () => {
+  $("go").disabled = true;
+  $("go").textContent = "Starting";
+  $("wrong").textContent = "";
+  try {
+    if (!audio) {
+      const made = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
+      const woken = made.resume();                        // inside the click, or a phone keeps it silent
+      wasm = await file("bb37.wasm");
+      if (config.flash) { const pool = await file(config.flash.file); flash = config.flash.places.map(([at, from, size]) => [at, pool.slice(from, from + size)]); }
+      await woken;
+      audio = made;
+      await connect();
+    }
+    await audio.resume();
+    await power();
+    $("cover").hidden = true;
+    $("restart").disabled = false;
+  } catch (error) { wrong(error.message); }
+});
+$("restart").addEventListener("click", () => power().then(() => say("Turned off and on. Your saves are still there."), (e) => wrong(e.message)));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) audio?.resume(); });
+
+// a tool that was clicked gives the keyboard back to the instrument; one reached with Tab keeps it
+document.querySelector(".tools").addEventListener("click", (e) => { if (e.detail) document.activeElement?.blur(); });
+
+let holding = false;
+$("hold").addEventListener("click", () => {
+  holding = !holding;
+  $("hold").setAttribute("aria-pressed", holding);
+  if (!holding) for (const id of [...held]) latch(id);
+  say(holding ? "Buttons stay down until you press them again." : "");
+});
+let sure = 0;
+$("clear").addEventListener("click", async () => {
+  if (Date.now() > sure) { sure = Date.now() + 5000; say("Press Erase saved sounds again to erase everything you saved here."); return; }
+  sure = 0;
+  kept = {};
+  try { localStorage.removeItem(STORE); } catch { /* nothing was kept */ }
+  if (audio) await power().catch((e) => wrong(e.message));
+  say("Everything you saved here is erased.");
+});
+if (navigator.requestMIDIAccess) {
+  $("midi").hidden = false;
+  $("midi").addEventListener("click", async () => {
+    try {
+      const access = await navigator.requestMIDIAccess();
+      const listen = () => {
+        for (const input of access.inputs.values()) input.onmidimessage = ({ data }) => put("midi_in", data[0], data[1] ?? 0, data[2] ?? 0);
+        const names = [...access.inputs.values()].filter((i) => i.state === "connected").map((i) => i.name);
+        cable = names.length ? 1 : 0;
+        put("midi_cable", cable);
+        say(names.length ? `Listening to ${names.join(", ")}.` : "No MIDI keyboard is connected. Plug one in and it will be found.");
+      };
+      access.onstatechange = listen;
+      listen();
+    } catch { say("The browser did not allow MIDI."); }
+  });
+}
+
+// ---------------------------------------------------------------- the words
+$("what").textContent = `Telegram 101 for the ${smk ? "SMK-37" : "FM-1"}, build ${config.build}`;
+$("play").textContent = smk ? "SEQ PLAY" : "PLAY";
+document.title = `BB37 for the ${smk ? "SMK-37" : "FM-1"} in your browser`;
+if (config.preview) { $("preview").hidden = false; $("preview").textContent = `Private preview. Build ${config.build} is not released yet.`; }
+if (smk) $("latin").hidden = false;
+$("source").href = `https://github.com/TexasRADIO/${smk ? "smk37-elite" : "telegram-101-fm1"}-firmware`;
+addEventListener("resize", draw);
+draw();
+show(new Uint16Array(57600));
+</script>
+</body>
+</html>
