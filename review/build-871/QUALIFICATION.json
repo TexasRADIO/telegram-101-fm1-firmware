@@ -1,5 +1,5 @@
 {
-  "status": "offline review candidate; hardware smoke check outstanding",
+  "status": "review ready:871 original-firmware smoke passed and owner161 restored; approval pending",
   "build": 871,
   "runtime_source": "ee852b7c2c1537c4fd52c296c0418ff9f1b19c2f",
   "product": "FM-1_101871",
@@ -127,7 +127,7 @@
     "installer_javascript_syntax": "pass",
     "installer_mocked_transport": "pass",
     "source_changed_files": "view drawing, labels and main-loop redraw only",
-    "new_candidate_hardware_install_boot_play": "not run; later shared-device slot required"
+    "new_candidate_hardware_install_boot_play": "PASS original871, no hooks; install/boot/incoming-note render/Play/Stop with audio fault0"
   },
   "inherited_qualified_867_evidence": {
     "base": "b3b3e09",
@@ -151,9 +151,8 @@
     "scope": "separate foundation branch with opening/sound art; these are not present in the released-lineFM1 build871"
   },
   "remaining": [
-    "Later bounded device slot: identify/backup current owner state; independent recovery/return preflight; install871, boot and Play/Stop with zero audio fault; return original owner firmware/data; release promptly",
-    "Joe release decision after review",
-    "Then and only then merge/publish approved exact candidate and verify public installer/release hash alignment"
+    "Joe approval to merge and publish this exact candidate",
+    "After approval: verify approved source tree, apply held release metadata and assets, merge/publish, update website/hub and verify live package/hash alignment"
   ],
   "physical_limits": [
     "no cold power-off",
@@ -165,5 +164,26 @@
     "merged": false,
     "published": false,
     "public_version_unchanged": 857
+  },
+  "hardware_smoke": {
+    "original_firmware": true,
+    "starting_product": "FM-1_103161",
+    "candidate_product": "FM-1_101871",
+    "signal_block_delta": 298,
+    "audio_faults": 0,
+    "play_stop": "pass",
+    "return_product": "FM-1_103161",
+    "return_sha256": "c012b2eea9fe1e3708b1518d4fbccf5db2dd8f593eebfe07ec3cc46ecc742786",
+    "fresh_current_owner_set": {
+      "at": "2026-12-26T00:50:09.415568+00:00",
+      "kind": "exact_project_verified",
+      "bytes": 8157,
+      "sha256": "bf8ea27adaddf0f69a2a8c4856c78282f0dea601e0c8981ebbbaa66332c99c25",
+      "flash_written": false
+    },
+    "stopped": true,
+    "recording": false,
+    "lease_released_at": "2026-12-26T00:50:22.377618+00:00",
+    "private_diagnostic_installed": false
   }
 }

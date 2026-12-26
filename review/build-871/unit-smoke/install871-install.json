@@ -1,0 +1,63 @@
+[
+  {
+    "at": "2026-12-26T00:47:52.762599+00:00",
+    "kind": "fresh_identity",
+    "identity": "FM-1_103161",
+    "package": "FM-1_101871",
+    "sha256": "aa106afa808b6255ab90a4905dbc8311a9a959788b9756f052f5af4f38a5ba8d",
+    "unmodified_canonical_return": false
+  },
+  {
+    "at": "2026-12-26T00:47:52.763121+00:00",
+    "kind": "updater",
+    "detail": [
+      "start",
+      "FM-1_103161"
+    ]
+  },
+  {
+    "at": "2026-12-26T00:47:55.333862+00:00",
+    "kind": "stage",
+    "requests": 18,
+    "finished": true,
+    "lost": false
+  },
+  {
+    "at": "2026-12-26T00:47:55.335417+00:00",
+    "kind": "updater",
+    "detail": [
+      "loader"
+    ]
+  },
+  {
+    "at": "2026-12-26T00:48:37.737152+00:00",
+    "kind": "stage",
+    "requests": 1148,
+    "finished": true,
+    "lost": false
+  },
+  {
+    "at": "2026-12-26T00:48:37.739123+00:00",
+    "kind": "updater",
+    "detail": [
+      "reboot"
+    ]
+  },
+  {
+    "at": "2026-12-26T00:48:41.129395+00:00",
+    "kind": "updater",
+    "detail": [
+      "done",
+      "FM-1_101871"
+    ]
+  },
+  {
+    "at": "2026-12-26T00:48:41.130037+00:00",
+    "kind": "verified",
+    "identity": "FM-1_101871"
+  },
+  {
+    "at": "2026-12-26T00:48:41.132851+00:00",
+    "kind": "phase_finished"
+  }
+]

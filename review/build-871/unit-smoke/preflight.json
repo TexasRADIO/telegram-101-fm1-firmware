@@ -1,0 +1,13 @@
+{
+  "candidate_product": "FM-1_101871",
+  "candidate_sha256": "aa106afa808b6255ab90a4905dbc8311a9a959788b9756f052f5af4f38a5ba8d",
+  "expected_start_and_return": "FM-1_103161",
+  "return_sha256": "c012b2eea9fe1e3708b1518d4fbccf5db2dd8f593eebfe07ec3cc46ecc742786",
+  "planned_application_write_range": "4000..93000; unchanged retained app-only loaders",
+  "transient_ota": "E0000..E5000",
+  "sound_bank_or_protected_head_write": false,
+  "recovery": "same-unit documented REC-held built-in M-VAVE updater; independent of incoming app, excluded by application-only write",
+  "gate": "ordinary application install; loader/protected head unchanged; no ROM requirement",
+  "slot_limit": "3 minutes ordinary successful path; restore owner161/fresh current set and release; no save/MIDI/R51 repeat",
+  "starting_state": "not yet queried; must match161 and stopped/REC0 after exclusive lease; abort before write otherwise"
+}

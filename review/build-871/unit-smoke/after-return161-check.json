@@ -1,0 +1,26 @@
+[
+  {
+    "at": "2026-12-26T00:50:07.904687+00:00",
+    "kind": "fresh_identity",
+    "identity": "FM-1_103161",
+    "playing": 0,
+    "recording": 0
+  },
+  {
+    "at": "2026-12-26T00:50:09.410637+00:00",
+    "kind": "before_comparison",
+    "matches": true,
+    "sha256": "bf8ea27adaddf0f69a2a8c4856c78282f0dea601e0c8981ebbbaa66332c99c25"
+  },
+  {
+    "at": "2026-12-26T00:50:09.415568+00:00",
+    "kind": "exact_project_verified",
+    "bytes": 8157,
+    "sha256": "bf8ea27adaddf0f69a2a8c4856c78282f0dea601e0c8981ebbbaa66332c99c25",
+    "flash_written": false
+  },
+  {
+    "at": "2026-12-26T00:50:09.417607+00:00",
+    "kind": "phase_finished"
+  }
+]

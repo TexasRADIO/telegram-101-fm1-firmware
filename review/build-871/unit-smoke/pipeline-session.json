@@ -1,0 +1,66 @@
+[
+  {
+    "at": "2026-12-26T00:46:49.998670+00:00",
+    "kind": "lease_held",
+    "pid": 63126
+  },
+  {
+    "at": "2026-12-26T00:47:18.756673+00:00",
+    "kind": "phase_started",
+    "phase": "backup"
+  },
+  {
+    "at": "2026-12-26T00:47:21.735869+00:00",
+    "kind": "phase_finished",
+    "phase": "backup",
+    "exit": 0
+  },
+  {
+    "at": "2026-12-26T00:47:51.438633+00:00",
+    "kind": "phase_started",
+    "phase": "install871"
+  },
+  {
+    "at": "2026-12-26T00:48:41.137020+00:00",
+    "kind": "phase_finished",
+    "phase": "install871",
+    "exit": 0
+  },
+  {
+    "at": "2026-12-26T00:48:50.566761+00:00",
+    "kind": "phase_started",
+    "phase": "api871"
+  },
+  {
+    "at": "2026-12-26T00:48:57.374194+00:00",
+    "kind": "phase_finished",
+    "phase": "api871",
+    "exit": 0
+  },
+  {
+    "at": "2026-12-26T00:49:08.998830+00:00",
+    "kind": "phase_started",
+    "phase": "return161"
+  },
+  {
+    "at": "2026-12-26T00:49:58.250057+00:00",
+    "kind": "phase_finished",
+    "phase": "return161",
+    "exit": 0
+  },
+  {
+    "at": "2026-12-26T00:50:06.610196+00:00",
+    "kind": "phase_started",
+    "phase": "check161"
+  },
+  {
+    "at": "2026-12-26T00:50:09.425733+00:00",
+    "kind": "phase_finished",
+    "phase": "check161",
+    "exit": 0
+  },
+  {
+    "at": "2026-12-26T00:50:22.377618+00:00",
+    "kind": "lease_released"
+  }
+]

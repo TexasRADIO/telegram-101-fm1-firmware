@@ -1,0 +1,46 @@
+{
+  "status": "HELD: no merge or publication; requires Joe approval",
+  "repository": "TexasRADIO/telegram-101-fm1-firmware",
+  "proposed_tag": "build-871",
+  "runtime_source": "ee852b7c2c1537c4fd52c296c0418ff9f1b19c2f",
+  "files": [
+    {
+      "file": "LICENSE",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "file": "Source.zip",
+      "bytes": 1523542,
+      "sha256": "9bd8f605dcc0c8c290ec2f8198f19849b489253f98e5f5248f16581086909853"
+    },
+    {
+      "file": "THIRD_PARTY.txt",
+      "bytes": 482,
+      "sha256": "df234197130c7c1aae880f8a73aa95b57eaf8a45053288c6a32dea524f7f1849"
+    },
+    {
+      "file": "Telegram-101-FM-1-Build-871.zip",
+      "bytes": 2601828,
+      "sha256": "cffd96dbe148ae76add292a65af5c9a8fe8677c03095d586253e4c6f99c1df50"
+    },
+    {
+      "file": "Telegram-101-FM1-871.fwsc",
+      "bytes": 610313,
+      "sha256": "aa106afa808b6255ab90a4905dbc8311a9a959788b9756f052f5af4f38a5ba8d"
+    },
+    {
+      "file": "fmhub.json",
+      "bytes": 375,
+      "sha256": "70734d6c56006a7ef1e3c08880bb1cfc697ef1e72b3247c83c0d3511c86a74f2"
+    },
+    {
+      "file": "SHA256SUMS",
+      "bytes": 500,
+      "sha256": "2b5553fed2aa78c3c0dd15d250139aac937ab3461de221e62779e14695876de6"
+    }
+  ],
+  "installer": "../offline-installer/index.html, exact same FWSC embedded; transport sources unchanged",
+  "source_zip": "exact runtime code with build command/identity addendum",
+  "offline_download": "Telegram-101-FM-1-Build-871.zip"
+}

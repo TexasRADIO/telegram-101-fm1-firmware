@@ -1,0 +1,7 @@
+{
+  "candidate": "FM-1_101871",
+  "return": "FM-1_103161",
+  "compatible_protected_head": true,
+  "native_package_parser": "pass",
+  "no_device_opened": true
+}
