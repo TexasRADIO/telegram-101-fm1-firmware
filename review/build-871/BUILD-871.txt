@@ -1,0 +1,13 @@
+Runtime source: ee852b7c2c1537c4fd52c296c0418ff9f1b19c2f
+Compiler: JieLi 20260730.1 PI32 toolchain on Linux (clang4.0.1).
+Use a Linux x86_64 environment. TOOLCHAIN must contain pi32v2 and common.
+Factory preset inputs are tracked in build/synth-presets and build/band-presets.
+From the extracted source root:
+
+python3 board/build.py --toolchain "$TOOLCHAIN" --model fm1 --build-number 871 --out build/rebuilt-fm1-871 --synth-presets build/synth-presets --band-presets build/band-presets --dillo --drums --single-808 --drum-render-in-ram --dillo-render-in-ram --render-profile
+python3 board/verify.py build/rebuilt-fm1-871 --factory-only
+
+Expected product: FM-1_101871
+Expected FWSC SHA256: aa106afa808b6255ab90a4905dbc8311a9a959788b9756f052f5af4f38a5ba8d
+The delivered build.json pins compiler tools, inputs, stub and loader.
+No private remote-control hooks are part of this release candidate.

@@ -1,0 +1,169 @@
+{
+  "status": "offline review candidate; hardware smoke check outstanding",
+  "build": 871,
+  "runtime_source": "ee852b7c2c1537c4fd52c296c0418ff9f1b19c2f",
+  "product": "FM-1_101871",
+  "package_sha256": "aa106afa808b6255ab90a4905dbc8311a9a959788b9756f052f5af4f38a5ba8d",
+  "package_bytes": 610313,
+  "regions": {
+    "app_slot": [
+      568260,
+      573440
+    ],
+    "ramtext": [
+      22076,
+      24576
+    ],
+    "ram": [
+      80116,
+      98304
+    ],
+    "pool": [
+      319184,
+      344064
+    ],
+    "noinit": [
+      96,
+      15664
+    ],
+    "foreground_stack": 24320,
+    "interrupt_stack": 7936
+  },
+  "static_stack": {
+    "method": "compiler frames plus complete direct call graph and enumerated application callback targets; tail calls conservatively retain caller frames",
+    "foreground": {
+      "reserved": 24320,
+      "static_bound": 8468,
+      "margin": 15852,
+      "path": [
+        "main:fm1_cstart",
+        "main:main_loop",
+        "main:show_panel",
+        "main:view_focus",
+        "main:pic_adsr",
+        "main:view_small",
+        "main:view_picnic"
+      ]
+    },
+    "interrupt": {
+      "reserved": 7936,
+      "audio_with_wrapper": 2604,
+      "timer_with_wrapper": 104,
+      "audio_plus_timer_bound": 2708,
+      "margin_with_both": 5228,
+      "audio_path": [
+        "main:fm1_alnk0_irq",
+        "launch:conductor_mix",
+        "launch:mix_layers",
+        "layer808:drum_layer_mix",
+        "layer808:cr_v_bb_drum808_render_q23",
+        "drum808:bb_drum808_render_q23",
+        "drum808:bd_tick",
+        "drum808:bd_reset"
+      ],
+      "timer_path": [
+        "main:fm1_timer5_irq",
+        "main:fm1__an_start"
+      ]
+    },
+    "opening": {
+      "enabled": false
+    },
+    "assumptions": [
+      "Only the attached audio and timer application ISRs; simultaneous depths conservatively summed",
+      "Fatal exception and ROM updater handlers are outside this normal-operation bound",
+      "library_io uses only the three callbacks declared in main.c",
+      "Static analysis, not measured high-water or a hardware timing acceptance"
+    ],
+    "reachable_indirect_targets": {
+      "main:main_loop": [
+        "fl_jedec_ram",
+        "fl_read_ram",
+        "fl_erase4k_ram",
+        "fl_prog_ram"
+      ],
+      "main:ota_staged": [
+        "fl_read_ram"
+      ],
+      "main:elite_stage_loader": [
+        "fl_erase4k_ram",
+        "fl_prog_ram"
+      ],
+      "main:library_erase": [
+        "fl_erase4k_ram"
+      ],
+      "main:library_program": [
+        "fl_prog_ram"
+      ],
+      "layer808:cr_v_bb_drum808_render_q23": [
+        "bb_drum808_render_q23"
+      ],
+      "bass303:elite_far_bass303_run": [
+        "bass303_run"
+      ],
+      "store101:current": [
+        "main:library_read"
+      ],
+      "store101:tg_store_load": [
+        "main:library_read"
+      ],
+      "store101:tg_store_can_save": [
+        "main:library_read"
+      ],
+      "store101:tg_store_undo": [
+        "main:library_read"
+      ],
+      "store101:tg_store_save_tail": [
+        "main:library_read",
+        "main:library_erase",
+        "main:library_program"
+      ]
+    }
+  },
+  "checks": {
+    "pinned_pi32_build": "pass",
+    "factory_package_verifier": "pass",
+    "own_stub_and_loader_unchanged_since_867": true,
+    "installer_javascript_syntax": "pass",
+    "installer_mocked_transport": "pass",
+    "source_changed_files": "view drawing, labels and main-loop redraw only",
+    "new_candidate_hardware_install_boot_play": "not run; later shared-device slot required"
+  },
+  "inherited_qualified_867_evidence": {
+    "base": "b3b3e09",
+    "role": "same save/MIDI/update/audio source; evidence is explicitly for867 and private870, not871",
+    "results": [
+      "original867 install/boot/note-render and Play/Stop, no audio fault",
+      "unmodified standard160 round trip",
+      "unmodified releasedR51 full package round trip",
+      "two-save/undo/warm-restart in private870",
+      "USB notes/release, Program Change and clock in870",
+      "restored full1MB rawSPI image equals both original backups",
+      "returned unmodified160; stopped/REC0; exact RAM working set restored; shared lease released00:33:26UTC26Dec"
+    ]
+  },
+  "foundation_pr3": {
+    "head": "8b8edd0",
+    "supplied_commit": "e577e272d451149ede0c58463f49744a99eb7fc8",
+    "cherry_pick": "exact; no duplicate implementation",
+    "make_check": "pass",
+    "make_screens": "pass, including all scale roots/38 illustrated sounds/nine valid picture families",
+    "scope": "separate foundation branch with opening/sound art; these are not present in the released-lineFM1 build871"
+  },
+  "remaining": [
+    "Later bounded device slot: identify/backup current owner state; independent recovery/return preflight; install871, boot and Play/Stop with zero audio fault; return original owner firmware/data; release promptly",
+    "Joe release decision after review",
+    "Then and only then merge/publish approved exact candidate and verify public installer/release hash alignment"
+  ],
+  "physical_limits": [
+    "no cold power-off",
+    "no physical key-contact or LCD visibility/contrast check",
+    "no analogue listening",
+    "only original0x856014 unit tested; no0xB36014/new-panel hardware"
+  ],
+  "publication": {
+    "merged": false,
+    "published": false,
+    "public_version_unchanged": 857
+  }
+}
