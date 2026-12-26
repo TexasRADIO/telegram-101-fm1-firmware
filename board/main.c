@@ -96,6 +96,23 @@ static void elite_midi_out(uint32_t packet)
     elite_midi_out_isr(packet);
     fm1_icfg_set(icfg);
 }
+
+/* The audio ISR may publish USB clock between foreground instructions.
+ * Reserve both active routes under the same interrupt lock as the write. */
+static unsigned elite_midi_out_panel(uint32_t packet)
+{
+    uint32_t icfg = fm1_icfg();
+    fm1_irq_off();
+    uint8_t bytes[3];
+    unsigned length = tg_trs_packet_bytes(packet, bytes);
+    unsigned available = (!(midi_route & TG_MIDI_ROUTE_USB) || !usb.config || mo_w - mo_r < MQ) &&
+        (!(midi_route & TG_MIDI_ROUTE_TRS) ||
+         (length && trs_ready && !trs_out.quiet &&
+          (uint16_t)(trs_out.w - trs_out.r) + length <= TG_TRS_RING));
+    if (available) elite_midi_out_isr(packet);
+    fm1_icfg_set(icfg);
+    return available;
+}
 /* USB only: the Sideman state message is for the browser guide, never the TRS jack. All of its packets
  * go in together or none do (a clock pulse from the audio ISR cannot split it), so a full ring never
  * leaves half a SysEx on the wire. */
@@ -1518,6 +1535,7 @@ static void main_loop(void)
         motion_clock(&next, conductor_running(&next) && drums_head < 16u ? drums_head : 16u, fm1_in.frames);
 #endif
         live_strikes += (uint8_t)(next.sound.live_trigger - requested.live_trigger);
+        unsigned route_ready = 1;
         {
             unsigned route = next.midi_tx;                 /* GLOBAL > MIDI OUT: OFF, USB, TRS, BOTH */
 #ifdef BOARD_FM1
@@ -1535,11 +1553,17 @@ static void main_loop(void)
             unsigned want = route ? route : midi_route;
             if (want != midi_route && midi_sent_channels) {
                 for (unsigned ch = 0; ch < MIDI_CHANNELS; ch++)
-                    if (midi_sent_channels & (1u << ch)) elite_midi_out(0x0bu | (0xb0u | ch) << 8 | 123u << 16);
-                memset(midi_sent, 0, sizeof midi_sent);
-                midi_sent_channels = 0;
+                    if ((midi_sent_channels & (1u << ch)) &&
+                        !elite_midi_out_panel(0x0bu | (0xb0u | ch) << 8 | 123u << 16)) {
+                        route_ready = 0;
+                        break;
+                    }
+                if (route_ready) {
+                    memset(midi_sent, 0, sizeof midi_sent);
+                    midi_sent_channels = 0;
+                }
             }
-            midi_route = (uint8_t)want;
+            if (route_ready) midi_route = (uint8_t)want;
             clock_out_on = next.clock_out;
             perform_fx_on = next.perform_fx;
             perform_filters_on = next.perform_filters;
@@ -1552,7 +1576,7 @@ static void main_loop(void)
 #endif
         }
         midi_send_sideman(&next);
-        midi_send_panel(&next);
+        if (route_ready) midi_send_panel(&next);
         bench_tick(&next);
 #ifdef ELITE_PERCUSSION_727
         if (!editor_message(&next) && !pool_message(&next) && !bench_message(&next))
@@ -1686,7 +1710,7 @@ static void main_loop(void)
 #ifdef ELITE_DRUMS808
             focus_motion = focus_animation_due(&next, shown.view_frames);
             /* The play page's waveform moves on its own: redraw only its plot when nothing covers it. */
-            scope_motion = next.page == PAGE_TONE && shown.page == PAGE_TONE && !next.key_transpose_armed && !next.perform_view &&
+            scope_motion = next.page == PAGE_TONE && shown.page == PAGE_TONE && !next.main_notice && !next.key_transpose_armed && !next.perform_view &&
                 !audio_fault && !safe_mode && !view_globe_map_visible(&next) &&
                 !(next.strip_knob && (uint32_t)(next.view_frames - next.strip_frame) < CONTROL_FOCUS_FRAMES);
             if (next.page == PAGE_MANUAL || next.page == PAGE_FILTER_ENV || next.page == PAGE_MIX)
@@ -1699,8 +1723,19 @@ static void main_loop(void)
                 (uint32_t)(shown.view_frames - shown.strip_frame) < CONTROL_FOCUS_FRAMES &&
                 (uint32_t)(next.view_frames - shown.strip_frame) >= CONTROL_FOCUS_FRAMES;
             unsigned panel_changed = display_panel_changed(&shown, &next);
+            /* The GLOBE map comes up with time alone: nothing in the panel changes when it does. */
+            static unsigned shown_globe_map;
+            unsigned globe_map = view_globe_map_visible(&next) != 0;
+            panel_changed |= globe_map != shown_globe_map;
+            shown_globe_map = globe_map;
 #else
             unsigned panel_changed = memcmp(&next, &shown, sizeof next) != 0;
+#endif
+#ifdef BOARD_FM1
+            /* The knob page, the half and the white keys' pad mode are the front's, not the panel's. */
+            static uint8_t shown_front[3];
+            const uint8_t front[3] = {fm1_front_state.home_page, fm1_front_state.half, fm1_front_state.pads};
+            panel_changed |= memcmp(front, shown_front, sizeof front) != 0;
 #endif
             unsigned pad_motion = !audio_fault && !safe_mode && view_motion_due(&next, shown.view_frames);
             unsigned changed = resume_after_ota || strip_expired || pickup_moved || panel_changed || pad_motion ||
@@ -1734,6 +1769,9 @@ static void main_loop(void)
 #endif
                 {
                     shown = next;
+#ifdef BOARD_FM1
+                    memcpy(shown_front, front, sizeof shown_front);
+#endif
                     last_fault = audio_fault;
                     last_note = playing_note;
                     shown_fader_caught = fader_caught;

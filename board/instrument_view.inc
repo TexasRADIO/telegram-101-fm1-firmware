@@ -292,7 +292,7 @@ static void draw_instrument_page(uint16_t *pixels, const struct panel *panel,
         view_picnic(pixels, 10, 40, "KEY TRANSPOSE", &picnic_M, DIM);
         jukebox_big(pixels, 10, 70, VIEW_W - 20, "PLAY THE ROOT", LIME);
         view_picnic(pixels, 10, 124, "SECOND C: ORIGINAL", &picnic_M, INK);
-        view_picnic(pixels, 10, 214, "SCALE CANCELS", &picnic_S, DIM);
+        view_picnic(pixels, 10, 214, VIEW_KEY_SCALE " CANCELS", &picnic_S, DIM);
 #else
         view_title(pixels, 10, 55, "KEY TRANSPOSE", INK);
         view_text(pixels, 10, 95, "PLAY ROOT KEY", 2, LIME);

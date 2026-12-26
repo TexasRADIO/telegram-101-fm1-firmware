@@ -17,7 +17,7 @@
  * commands (9F, 05/35, 06, 20, 02, 0B). */
 #define FL_JEDEC_OK(id) ((id) == 0xEB6014u || (id) == 0x856014u)
 #else
-#define FL_JEDEC_OK(id) ((id) == 0x856014u)
+#define FL_JEDEC_OK(id) ((id) == 0x856014u || (id) == 0xB36014u)   /* + the UC25HQ80 in newer FM-1s (Felucca 1.8.2, f4cbb6a; Big Beat Build 100) */
 #endif
 
 #if BOARD_SMK37

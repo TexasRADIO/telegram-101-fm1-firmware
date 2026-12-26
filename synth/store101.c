@@ -388,6 +388,13 @@ static int recognized_header(const uint8_t *im)
     return !memcmp(im,magic,8) && rd32(im+24)==crc(im,0,24) &&
         ((version==15 && length==PACKED_PAYLOAD) || (version==14 && length==PAYLOAD) || ((version==12 || version==13) && length==V13_PAYLOAD) || (version==11 && length==V11_PAYLOAD) || (version==10 && length==V10_PAYLOAD) || (version==9 && length==V9_PAYLOAD) || (version==8 && length==V8_PAYLOAD) || (version==7 && length==V7_PAYLOAD) || (version==6 && length==V6_PAYLOAD) || (version==5 && length==V5_PAYLOAD) || (version==4 && length==V4_PAYLOAD) || (version==3 && length==V3_PAYLOAD) || ((version==1 || version==2) && length==OLD_PAYLOAD));
 }
+/* Erased, or our own first save cut short before its commit marker. */
+static int unused_bank(const uint8_t *im)
+{
+    unsigned i = 0;
+    while (i < TG_STORE_BANK && im[i] == 255) i++;
+    return i == TG_STORE_BANK || (recognized_header(im) && rd32(im + 28) == UINT32_MAX);
+}
 static int decode(const uint8_t *im,tg_library *l)
 {
     if (!recognized_header(im) || rd32(im+28)!=COMMIT ||
@@ -572,7 +579,7 @@ static int current(const tg_store_io *io, uint8_t *im, uint32_t *generation,
         if (has_compact && core[i] && rd32(im + 8) == 15) *has_compact = 1;
         gen[i] = rd32(im + 12);
         sum[i] = rd32(im + 20);
-        for (unsigned j = 0; blank && j < TG_STORE_BANK; j++) if (im[j] != 255) blank = 0;
+        if (blank) blank = (unsigned)unused_bank(im);
     }
     /* Prefer a whole generation. Core-only salvage is read-only. */
     const unsigned *valid = complete;
@@ -601,19 +608,24 @@ int tg_store_load(const tg_store_io *io,tg_library *l,uint8_t *im)
 }
 int tg_store_can_save(const tg_store_io *io,uint8_t *im)
 {
+    unsigned torn = 0;
     for (unsigned bank=0;bank<2;bank++) {
         if (io->read(io->context,bank*TG_STORE_BANK,im,TG_STORE_BANK)) return TG_STORE_IO;
         unsigned blank=1;
         for (unsigned i=0;i<TG_STORE_BANK;i++) if (im[i]!=255) blank=0;
         if (blank) continue;
-        if (!recognized_header(im))
-            return TG_STORE_INVALID;
+        if (!recognized_header(im)) {
+            /* A whole header in a format we do not know is a newer build's. */
+            if (!memcmp(im, magic, sizeof magic) && rd32(im + 24) == crc(im, 0, 24)) return TG_STORE_INVALID;
+            torn = 1;
+        }
         for (unsigned sector=0;sector<TG_STORE_BANK;sector+=TG_STORE_SECTOR)
             for (unsigned i=USABLE;i<TG_STORE_SECTOR;i++) if (im[sector+i]!=255) return TG_STORE_INVALID;
     }
     uint32_t generation;
     int bank=current(io,im,&generation,0,NULL);
-    return bank<0?bank:TG_STORE_OK;
+    if (bank<0) return bank;
+    return torn && bank==2 ? TG_STORE_INVALID : TG_STORE_OK; /* torn: only beside a whole bank of ours */
 }
 void tg_store_loaded_identity(const uint8_t *scratch, uint32_t *generation, uint32_t *library_crc)
 {
@@ -686,6 +698,21 @@ int tg_store_save_tail(const tg_store_io *io,const tg_library *l,const uint8_t *
     if (io->read(io->context,base,im,TG_STORE_BANK)) return TG_STORE_IO;
     journal_tail verified;
     return decode(im,0) && inspect_tail(im, &verified) >= 0 ? TG_STORE_OK : TG_STORE_IO;
+}
+
+int tg_store_undo(const tg_store_io *io, tg_library *l, uint8_t *tail, unsigned *size, uint8_t *im)
+{
+    uint32_t generation;
+    int bank = current(io, im, &generation, 0, NULL);
+    if (bank < 0) return bank;
+    if (bank == 2) return TG_STORE_EMPTY;
+    if (io->read(io->context, (unsigned)(bank ^ 1) * TG_STORE_BANK, im, TG_STORE_BANK)) return TG_STORE_IO;
+    if (!decode(im, 0) || generation - rd32(im + 12) != 1u) return TG_STORE_EMPTY;
+    int rc = tg_store_loaded_tail(im, tail, *size, size);
+    if (rc < 0) return TG_STORE_EMPTY;
+    if (rc == TG_STORE_EMPTY) *size = 0;
+    decode(im, l);
+    return tg_store_save_tail(io, l, tail, *size, im);
 }
 
 int tg_store_save(const tg_store_io *io,const tg_library *l,uint8_t *im)

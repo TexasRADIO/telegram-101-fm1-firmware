@@ -17,9 +17,9 @@ static void midi_send_panel(const struct panel *panel)
     }
     if (!(usb_up || trs) || updating || usb.ota_req || usb.uboot_req) return;
     if (panel->band_pc_seq != midi_pc_seen) {
-        midi_pc_seen = panel->band_pc_seq;
-        if (panel->midi_tx)
-            elite_midi_out(0x0cu | (0xc0u | panel->midi_channel) << 8 | (uint32_t)(panel->band_pc & 0x7fu) << 16);
+        if (!panel->midi_tx || elite_midi_out_panel(0x0cu | (0xc0u | panel->midi_channel) << 8 |
+                                                    (uint32_t)(panel->band_pc & 0x7fu) << 16))
+            midi_pc_seen = panel->band_pc_seq;
     }
     uint64_t keys = panel->midi_tx && !panel->record && panel->page != PAGE_ASSIGN ? keyboard.down : 0;
     uint16_t pads_down = panel->midi_tx ? panel->pads_down : 0;
@@ -60,9 +60,11 @@ static void midi_send_panel(const struct panel *panel)
                 unsigned byte = note / 8u, bit = 1u << (note % 8u);
                 unsigned was_on = !!(sent[byte] & bit);
                 if (!!velocity == on && was_on != on) {
-                    if (mo_w - mo_r >= MQ) return;
+                    /* Keep note ownership until the whole message is accepted.
+                     * The reservation also covers clock produced by the ISR. */
                     unsigned cin = 8u + on;
-                    elite_midi_out(cin | ((cin << 4) | ch) << 8 | note << 16 | velocity << 24);
+                    if (!elite_midi_out_panel(cin | ((cin << 4) | ch) << 8 | note << 16 | velocity << 24))
+                        return;
                     sent[byte] ^= (uint8_t)bit;
                     if (on) midi_sent_channels |= (uint16_t)(1u << ch);
                 }

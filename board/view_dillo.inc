@@ -264,7 +264,7 @@ static void view_dillo_roll(uint16_t *pixels, const struct panel *panel, unsigne
     const char *hint = panel->dillo_pitch_paused ? "TELEGRAM KEYS, REC PAUSED" :
                        panel->dillo_record ? "PLAY A KEY: PITCH" :
                        panel->dillo_audition ? "RELEASE TO STOP" :
-                       panel->dillo_undo == UNDO_NEW ? "CHORD+< UNDO TAKE" : 0;
+                       panel->dillo_undo == UNDO_NEW ? VIEW_KEY_UNDO " UNDO TAKE" : 0;
     if (hint) view_status_line(pixels, 164, hint, DILLO_DIM);
     /* The armadillo walks the playhead along the top of the roll. */
     if (head < phrase->length && conductor_running(panel)) /* our Dillo rides the playhead, a step at a time */

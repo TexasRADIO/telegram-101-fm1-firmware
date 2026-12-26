@@ -1,10 +1,10 @@
 # Telegram 101 for FM-1
 
-Build 857 · Player guide
+Build 871 · Player guide
 
 Telegram 101 puts a 101 lead, Dillo acid bass and an 808 drum machine on the M-VAVE FM-1.
 
-[Install Telegram 101 for FM-1](https://thebigbeat.app/fm1/telegram-101/install/) · [Download Build 857](https://github.com/TexasRADIO/telegram-101-fm1-firmware/releases/tag/build-857) · [Support](https://github.com/TexasRADIO/telegram-101-fm1-firmware/issues)
+[Install Telegram 101 for FM-1](https://thebigbeat.app/fm1/telegram-101/install/) · [Download Build 871](https://github.com/TexasRADIO/telegram-101-fm1-firmware/releases/tag/build-871) · [Support](https://github.com/TexasRADIO/telegram-101-fm1-firmware/issues)
 
 ## Install by USB
 
@@ -29,6 +29,8 @@ From Telegram Home, press HOME again for Band. Press SAVE to open Songs and use 
 ## Library and backups
 
 SAVE on Telegram Home opens the sound library. Coming from BB1, Telegram asks for confirmation before the first library save replaces the BB1 factory sound bank. You can audition sounds and play songs before making that decision.
+
+To take back the last save, press SAVE, then REC, then hold GLO and turn SELECT anticlockwise. The library returns to the save before it; the sound you are playing stays. Do the same again to bring the last save back.
 
 ## Interrupted install and return
 

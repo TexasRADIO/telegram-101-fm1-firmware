@@ -17,7 +17,8 @@ typedef struct {
 enum panel_page { PAGE_TONE, PAGE_STEPS, PAGE_PATCH, PAGE_MANUAL, PAGE_ASSIGN, PAGE_FX, PAGE_GLOBAL, PAGE_FILTER_ENV, PAGE_ARP, PAGE_DILLO, PAGE_DRUMS, PAGE_CONDUCTOR, PAGE_MIX, PAGE_SCENES, PAGE_KITS, PAGE_DILLO_SOUND, PAGE_DRUM_PRESETS, PAGE_INSTRUMENTS, PAGE_SYNTH_PRESETS };
 enum { LIB_FACTORY, LIB_SOUNDS, LIB_PHRASES, LIB_IMPORTED };
 enum { LIB_NORMAL, LIB_EMPTY, LIB_SESSION, LIB_SAVED, LIB_FAILED,
-       LIB_UNAVAILABLE, LIB_WAIT_STOP, LIB_WAIT_QUIET, LIB_CLAIM };
+       LIB_UNAVAILABLE, LIB_WAIT_STOP, LIB_WAIT_QUIET, LIB_CLAIM, LIB_UNDONE, LIB_NO_UNDO };
+enum { STORE_SAVE = 1, STORE_UNDO }; /* panel.store_request */
 enum { SAVE_NONE, SAVE_PICK, SAVE_CONFIRM };
 enum { UNDO_NONE, UNDO_SHIFT, UNDO_PITCH, UNDO_LENGTH, UNDO_STEP, UNDO_GATE, UNDO_NEW };
 enum { REC_OFF, REC_EDIT, REC_NEW };
@@ -4474,6 +4475,12 @@ static void read_controls_once(struct panel *panel, unsigned head)
     } else if (arrow < 0 && panel->page == PAGE_PATCH && !panel->save_mode &&
                panel->library_kind != LIB_PHRASES && (buttons & (1u << BTN_TIE))) {
         if (panel->compare_available) compare_patch(panel);
+    } else if (arrow < 0 && panel->page == PAGE_PATCH && panel->save_mode && globe_held) {
+        /* REC, then GLOBE+< (FM-1: GLO+SELECT left): take back the last save. The sound being played stays. */
+        panel->globe_tap_pending = 0;
+        panel->save_mode = SAVE_NONE;
+        if (panel->store_request || panel->library_dirty) panel->library_status = LIB_FAILED;
+        else panel->store_request = STORE_UNDO;
     } else if (arrow && panel->page == PAGE_PATCH) {
         panel->compare_active = 0;
         unsigned banks = panel->library_kind == LIB_IMPORTED ? (tg_imported_match_count(panel->import_category) + TG_PADS - 1u) / TG_PADS :
